@@ -1,0 +1,39 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: backend-auth
+  namespace: enterprise-data-platform
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: backend-auth
+  template:
+    metadata:
+      labels:
+        app: backend-auth
+    spec:
+      containers:
+      - name: backend-auth
+        image: enterprise-data-platform/backend-auth:latest
+        ports:
+        - containerPort: 8000
+        env:
+        - name: DATABASE_URL
+          valueFrom:
+            secretKeyRef:
+              name: db-credentials
+              key: url
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: backend-auth-service
+  namespace: enterprise-data-platform
+spec:
+  selector:
+    app: backend-auth
+  ports:
+    - protocol: TCP
+      port: 80
+      targetPort: 8000
